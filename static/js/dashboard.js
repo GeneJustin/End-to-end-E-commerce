@@ -22,7 +22,7 @@ function formatNumber(value) {
 
 
 function formatCurrency(value) {
-    return "$ " + formatNumber(value) + " USD";
+    return "$" + formatNumber(value) + " USD";
 }
 
 function fillSelect(id, values, label = null) {
