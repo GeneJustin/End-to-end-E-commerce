@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>E-Commerce Intelligence</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>ECOM<span>DB</span></h2>
+
+    <nav>
+        <a href="#overview" class="active">Overview</a>
+        <a href="#analytics">Analytics</a>
+        <a href="#prediction">ML Prediction</a>
+    </nav>
+
+    <div class="sidebar-footer">
+        Olist E-Commerce Data
+        <small>Data Intelligence Platform</small>
+    </div>
+</div>
+
+
+<main class="main-content">
+    <header class="topbar">
+        <div>
+            <h1>E-Commerce Dashboard</h1>
+            <p>Monitor sales, customers and delivery performance.</p>
+        </div>
+        <div class="status">
+            <span></span> Connected to Database
+        </div>
+    </header>
+
+    <section class="filter-section">
+        <div class="section-heading">
+            <h2>Filters</h2>
+            <button id="resetFilters" class="reset-btn">
+                Reset Filters
+            </button>
+        </div>
+
+        <div class="filter-grid">
+
+            <div class="filter-group">
+                <label>Year</label>
+                <select id="year">
+                    <option value="All">All Years</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Month</label>
+                <select id="month">
+                    <option value="All">All Months</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Product Category</label>
+                <select id="category">
+                    <option value="All">All Categories</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Payment Type</label>
+                <select id="payment">
+                    <option value="All">All Payments</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Customer State</label>
+                <select id="state">
+                    <option value="All">All States</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label>Delivery Status</label>
+                <select id="delivery">
+                    <option value="All">All Status</option>
+                </select>
+            </div>
+
+        </div>
+    </section>
+
+
+
+    <section id="overview">
+
+        <div class="section-heading">
+            <h2>Business Overview</h2>
+        </div>
+
+        <div class="kpi-grid">
+
+            <div class="kpi-card">
+                <p>Total Revenue</p>
+                <h2 id="revenue">Loading...</h2>
+                <small>Order item revenue</small>
+            </div>
+
+            <div class="kpi-card">
+                <p>Total Orders</p>
+                <h2 id="orders">Loading...</h2>
+                <small>Unique orders</small>
+            </div>
+
+            <div class="kpi-card">
+                <p>Total Customers</p>
+                <h2 id="customers">Loading...</h2>
+                <small>Unique customers</small>
+            </div>
+
+            <div class="kpi-card">
+                <p>Late Delivery</p>
+                <h2 id="late">Loading...</h2>
+                <small>Percentage of known delivery outcomes</small>
+            </div>
+
+        </div>
+
+    </section>
+
+
+
+    <section id="analytics">
+
+        <div class="section-heading">
+            <h2>Sales & Operations Analytics</h2>
+        </div>
+
+        <div class="chart-grid">
+
+            <div class="chart-card wide">
+                <h3>Monthly Revenue Trend</h3>
+                <canvas id="revenueChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Top Product Categories</h3>
+                <canvas id="categoryChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Payment Distribution</h3>
+                <canvas id="paymentChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h3>Delivery Performance</h3>
+                <canvas id="deliveryChart"></canvas>
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section id="prediction">
+
+        <div class="section-heading">
+            <h2>Delivery Prediction</h2>
+        </div>
+
+        <div class="prediction-card">
+
+            <div>
+                <h3>Late Delivery Risk Assessment</h3>
+
+                <p>
+                    Select the order characteristics below
+                    to predict its delivery status using
+                    the trained Logistic Regression model.
+                </p>
+            </div>
+
+            <div id="predictionFields" class="prediction-grid">
+                Loading model features...
+            </div>
+
+            <button id="predictBtn" class="primary-btn">
+                Predict Delivery
+            </button>
+
+            <div id="predictionResult" class="prediction-result">
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer>
+        E-Commerce Intelligence Platform · Olist Dataset
+    </footer>
+
+</main>
+
+<script src="/static/js/dashboard.js"></script>
+
+</body>
+</html>
