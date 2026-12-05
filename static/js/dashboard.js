@@ -1,24 +1,11 @@
-
-// ==========================================
-// GLOBAL CHARTS
-// ==========================================
-
 let revenueChart = null;
 let categoryChart = null;
 let paymentChart = null;
 let deliveryChart = null;
 
-
-// ==========================================
-// HELPERS
-// ==========================================
-
 async function api(url, options = {}) {
-
     const response = await fetch(url, options);
-
     const result = await response.json();
-
     if (!response.ok) {
         throw new Error(result.error || "API request failed");
     }
@@ -28,7 +15,6 @@ async function api(url, options = {}) {
 
 
 function formatNumber(value) {
-
     return new Intl.NumberFormat("id-ID", {
         maximumFractionDigits: 0
     }).format(Number(value || 0));
@@ -36,19 +22,31 @@ function formatNumber(value) {
 
 
 function formatCurrency(value) {
-
-    return "Rp " + formatNumber(value);
+    return "$ " + formatNumber(value) + " USD";
 }
 
-
 function fillSelect(id, values, label = null) {
-
     const select = document.getElementById(id);
+    if (!select) {
+        console.error(`Element not found: ${id}`);
+        return;
+    }
+
+    if (!Array.isArray(values)) {
+        console.error(`Invalid filter values for ${id}:`, values);
+        return;
+    }
+
+    select.innerHTML = "";
+
+    const defaultOption = document.createElement("option");
+    defaultOption.value = "All";
+    defaultOption.textContent = "All";
+
+    select.appendChild(defaultOption);
 
     values.forEach(item => {
-
         const option = document.createElement("option");
-
         if (typeof item === "object" && item !== null) {
             option.value = item.value;
             option.textContent = item.label;
@@ -56,41 +54,28 @@ function fillSelect(id, values, label = null) {
             option.value = item;
             option.textContent = item;
         }
-
         select.appendChild(option);
-
     });
 }
 
-
-// ==========================================
-// LOAD FILTER OPTIONS
-// ==========================================
-
 async function loadFilters() {
-
     const data = await api("/api/filters");
+    const options = data.options;
 
-    fillSelect("year", data.year);
+    if (!options) {
+        throw new Error("Filter options not found in API response");
+    }
 
-    fillSelect("month", data.month);
-
-    fillSelect("category", data.category);
-
-    fillSelect("payment", data.payment);
-
-    fillSelect("state", data.state);
-
-    fillSelect("delivery", data.delivery);
+    fillSelect("year", options.year);
+    fillSelect("month", options.month);
+    fillSelect("category", options.category);
+    fillSelect("payment", options.payment);
+    fillSelect("state", options.state);
+    fillSelect("delivery", options.delivery);
 }
 
 
-// ==========================================
-// GET SELECTED FILTERS
-// ==========================================
-
 function getFilters() {
-
     const ids = [
         "year",
         "month",
@@ -101,26 +86,18 @@ function getFilters() {
     ];
 
     const params = new URLSearchParams();
-
     ids.forEach(id => {
-
         params.append(
             id,
             document.getElementById(id).value
         );
 
     });
-
     return params.toString();
 }
 
 
-// ==========================================
-// KPI
-// ==========================================
-
 function updateKPI(data) {
-
     document.getElementById("revenue").textContent =
         formatCurrency(data.total_revenue);
 
@@ -135,12 +112,7 @@ function updateKPI(data) {
 }
 
 
-// ==========================================
-// CHART HELPER
-// ==========================================
-
 function createChart(canvasId, oldChart, type, labels, values, label) {
-
     if (oldChart) {
         oldChart.destroy();
     }
@@ -148,12 +120,9 @@ function createChart(canvasId, oldChart, type, labels, values, label) {
     const ctx = document.getElementById(canvasId);
 
     return new Chart(ctx, {
-
         type: type,
-
         data: {
             labels: labels,
-
             datasets: [{
                 label: label,
                 data: values,
@@ -171,18 +140,14 @@ function createChart(canvasId, oldChart, type, labels, values, label) {
                 fill: type === "line"
             }]
         },
-
         options: {
-
             responsive: true,
             maintainAspectRatio: false,
-
             plugins: {
                 legend: {
                     display: type !== "line"
                 }
             },
-
             scales: type === "line" || type === "bar" ? {
                 y: {
                     beginAtZero: true
@@ -193,19 +158,11 @@ function createChart(canvasId, oldChart, type, labels, values, label) {
     });
 }
 
-
-// ==========================================
-// LOAD DASHBOARD
-// ==========================================
-
 async function loadDashboard() {
-
     try {
-
         const data = await api(
             "/api/dashboard?" + getFilters()
         );
-
         updateKPI(data.kpi);
 
         revenueChart = createChart(
@@ -245,120 +202,72 @@ async function loadDashboard() {
         );
 
     } catch (error) {
-
         console.error(error);
-
         alert("Failed to load dashboard: " + error.message);
-
     }
 }
 
-
-// ==========================================
-// FILTER EVENTS
-// ==========================================
-
 document.querySelectorAll(".filter-grid select")
     .forEach(select => {
-
         select.addEventListener("change", loadDashboard);
-
     });
 
 
 document.getElementById("resetFilters")
     .addEventListener("click", () => {
-
         document.querySelectorAll(".filter-grid select")
             .forEach(select => {
                 select.value = "All";
             });
-
         loadDashboard();
-
     });
 
-
-// ==========================================
-// PREDICTION DROPDOWNS
-// ==========================================
-
 async function loadPredictionOptions() {
-
     const data = await api("/api/prediction-options");
-
     const container = document.getElementById(
         "predictionFields"
     );
-
     container.innerHTML = "";
-
     Object.entries(data).forEach(([feature, values]) => {
-
         const group = document.createElement("div");
-
         group.className = "prediction-field";
-
         const label = document.createElement("label");
-
         label.textContent = feature.replaceAll("_", " ");
-
         const select = document.createElement("select");
-
         select.dataset.feature = feature;
-
         values.forEach(value => {
-
             const option = document.createElement("option");
-
             option.value = value;
             option.textContent = value;
-
             select.appendChild(option);
-
         });
 
         group.appendChild(label);
         group.appendChild(select);
-
         container.appendChild(group);
 
     });
 
 }
 
-
-// ==========================================
-// PREDICT
-// ==========================================
-
 async function predictDelivery() {
-
     try {
-
         const fields = document.querySelectorAll(
             "#predictionFields select"
         );
 
         const payload = {};
-
         fields.forEach(field => {
-
             payload[field.dataset.feature] =
                 field.value;
-
         });
 
         const result = await api("/api/predict", {
-
             method: "POST",
-
             headers: {
                 "Content-Type": "application/json"
             },
-
             body: JSON.stringify(payload)
-
         });
 
         const container = document.getElementById(
@@ -374,9 +283,7 @@ async function predictDelivery() {
             " | Probability of late delivery: " + probability;
 
     } catch (error) {
-
         alert("Prediction failed: " + error.message);
-
     }
 
 }
@@ -385,29 +292,15 @@ async function predictDelivery() {
 document.getElementById("predictBtn")
     .addEventListener("click", predictDelivery);
 
-
-// ==========================================
-// INITIALIZE
-// ==========================================
-
 async function initialize() {
-
     try {
-
         await loadFilters();
-
         await loadPredictionOptions();
-
         await loadDashboard();
-
     } catch (error) {
-
         console.error(error);
-
         alert("Application initialization failed: " + error.message);
-
     }
-
 }
 
 initialize();
