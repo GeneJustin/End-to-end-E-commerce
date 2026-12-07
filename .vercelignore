@@ -1,15 +1,7 @@
-data/
-
-*.csv
-*.parquet
-*.xlsx
-
-.ipynb_checkpoints/
-__pycache__/
-.ipynb
+data/raw/
+data/transformed/
 
 venv/
 .venv/
-env/
-
-*.pyc
+__pycache__/
+.ipynb_checkpoints/
