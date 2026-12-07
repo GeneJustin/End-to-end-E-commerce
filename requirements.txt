@@ -8,3 +8,4 @@ scikit-learn
 joblib
 gunicorn
 psycopg
+scikit-learn==1.7.2
